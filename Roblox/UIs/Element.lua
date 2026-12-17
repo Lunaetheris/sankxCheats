@@ -1,7 +1,7 @@
-local gui=game:GetService("CoreGui")
+local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.7.2"
+local versionn="0.1.7.5"
 
 local lib={}
 lib.nver="Element "..versionn
@@ -154,6 +154,10 @@ function m3e.get(source: Color3, isdark: boolean?, variant: string?)
 	return m3e.makescheme(source, isdark, variant)
 end
 
+function propexists(a,b)
+	return pcall(function()local _=a[b]end)
+end
+
 function cornertab(type_)
 	if type_=="top"then
 		local s=Instance.new("UICorner")
@@ -181,6 +185,24 @@ function cornertab(type_)
 	end
 end
 
+function simplehighlight(act)
+	if typeof(act)=="Instance"then
+		local shl=act:FindFirstChild("simplehighlight")
+		if shl then
+			task.spawn(function()
+				tween(shl,TweenInfo.new(.2,Enum.EasingStyle.Linear,Enum.EasingDirection.InOut,0,true),{Transparency=0})
+			end)
+		end
+	elseif typeof(act)=="Color3"then
+		local a=Instance.new("UIStroke")
+		a.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+		a.Color=act
+		a.Transparency=1
+		a.Name="simplehighlight"
+		return a
+	end
+end
+
 function lib.init()
 	local toret1={}
 	local ui=Instance.new("ScreenGui",gui)
@@ -202,19 +224,21 @@ function lib.init()
 		wgrad.Transparency=NumberSequence.new(10,0)
 		wgrad.Rotation=90
 
-		local amtoftabs=1
+		local amtoftabs={}
 
 		local wlogo=if name then name else "Element "..versionn
 
 		local logo=Instance.new("TextLabel",window)
-		logo.Size=UDim2.fromScale(1,.1)
-		logo.BackgroundTransparency=1
-		logo.Position=UDim2.fromScale(.5,1)
-		logo.AnchorPoint=Vector2.new(.5,1)
+		logo.Size=UDim2.fromScale(.4,.05)
+		logo.BackgroundTransparency=.5
+		logo.BackgroundColor3=uiclrset.primary
+		logo.Position=UDim2.fromScale(.5,.9)
+		logo.AnchorPoint=Vector2.new(.5,.9)
 		logo.TextScaled=true
 		logo.Text=wlogo.." | Show/Hide With "..shortcut
 		logo.TextTransparency=.25
 		logo.TextColor3=Color3.new(.9,.9,.9)
+		cornertab("mid").Parent=logo
 
 		local sht
 		local s,e = pcall(function() sht = Enum.KeyCode[shortcut] end)
@@ -226,7 +250,45 @@ function lib.init()
 				end
 			end)
 		end
-
+		
+		local function tabFocus(tab)
+			for i, v in amtoftabs do
+				if v==tab then
+					if v.ZIndex==0 then 
+						v.ZIndex=1
+						simplehighlight(v)
+						for _, ins in v:GetChildren() do
+							if propexists(ins,"ZIndex") then
+								ins.ZIndex=1
+								simplehighlight(ins)
+								if ins.Name=="0"then
+									for _, ins2 in ins:GetChildren() do
+										if propexists(ins2,"ZIndex") then
+											ins2.ZIndex=1
+										end
+									end
+								end
+							end
+						end
+					end
+				else
+					v.ZIndex=0
+					for _, ins in v:GetChildren() do
+						if propexists(ins,"ZIndex") then
+							ins.ZIndex=0
+							if ins.Name=="0"then
+								for _, ins2 in ins:GetChildren() do
+									if propexists(ins2,"ZIndex") then
+										ins2.ZIndex=0
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		
 		function toret2.tab(name2)
 			local toret3={}
 			local amtofstuff=0
@@ -237,12 +299,16 @@ function lib.init()
 
 			local tab=Instance.new("Frame",window)
 			tab.Size=UDim2.fromOffset(200,50)
-			tab.Position=UDim2.fromOffset(150+(amtoftabs-1)*(tabxs+tabxp),50)
-			tab.BackgroundColor3=uiclrset.primary
+			tab.Position=UDim2.fromOffset(150+(#amtoftabs)*(tabxs+tabxp),50)
+			tab.BackgroundColor3=uiclrset.inverseprimary
 			cornertab("top").Parent=tab
+			simplehighlight(uiclrset.secondary).Parent=tab
 			local UIDragger=Instance.new("UIDragDetector",tab)
 			UIDragger.CursorIcon="rbxasset://textures/cursors/KeyboardMouse/ArrowFarCursor.png"
 			UIDragger.ActivatedCursorIcon="rbxasset://textures/cursors/KeyboardMouse/ArrowFarCursor.png"
+			UIDragger.DragStart:Connect(function()
+				tabFocus(tab)
+			end)
 			local List=Instance.new("UIListLayout",tab)
 			List.SortOrder=Enum.SortOrder.LayoutOrder
 			List.Padding=UDim.new(0,5)
@@ -262,7 +328,7 @@ function lib.init()
 			minimize.Size=UDim2.fromOffset(30,30)
 			minimize.Position=UDim2.fromScale(.95,.5)
 			minimize.AnchorPoint=Vector2.new(1,.5)
-			minimize.BackgroundColor3=uiclrset.tertiary
+			minimize.BackgroundColor3=uiclrset.primarycontainer
 			minimize.TextColor3=Color3.new(1,1,1)
 			minimize.TextScaled=true
 			minimize.AutoButtonColor=false
@@ -272,37 +338,39 @@ function lib.init()
 				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
 			end)
 			minimize.MouseLeave:Connect(function()
-				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.tertiary})
+				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
 			end)
 
 			minimize.MouseButton1Click:Connect(function()
 				if minimized then
+					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,5),BottomRightRadius=UDim.new(0,5)})end)
 					for i=amtofstuff,1,-1 do
 						tween(tab[tostring(i)].scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1})
-						task.wait(.1)
+						task.wait(.75/15)
 					end
 					minimized=false
 				else
+					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,15),BottomRightRadius=UDim.new(0,15)})end)
 					for i=amtofstuff,1,-1 do
 						tween(tab[tostring(i)].scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=0})
-						task.wait(.075)
-					end	
+						task.wait(.75/15)
+					end
 					minimized=true
 				end
 			end)
-
-			amtoftabs+=1
-
+			table.insert(amtoftabs,tab)
+			tabFocus(tab)
 			function toret3.button(name3)
 				local toret4={}
 
 				local button=Instance.new("TextButton",tab)
-				button.BackgroundColor3=uiclrset.secondary
+				button.BackgroundColor3=uiclrset.primarycontainer
 				button.TextSize=12
 				button.Size=UDim2.fromScale(1,1)
 				button.Text=name3 or "button"
 				button.TextColor3=Color3.new(1,1,1)
 				button.Modal=true
+				button.ZIndex=tab.ZIndex
 				Instance.new("UIScale",button).Name="scale"
 				if amtofstuff~=0 then
 					tab[tostring(amtofstuff)].corner:Destroy()
@@ -311,6 +379,7 @@ function lib.init()
 				amtofstuff+=1
 				button.Name=tostring(amtofstuff)
 				cornertab("bot").Parent=button
+				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
 					button.scale.Scale=0
 				else
@@ -321,7 +390,7 @@ function lib.init()
 					tween(button,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.onsecondary})
 				end)
 				button.MouseLeave:Connect(function()
-					tween(button,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.secondary})
+					tween(button,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
 				end)
 				button.AutoButtonColor=false
 				toret4.clicked=button.MouseButton1Click
@@ -331,7 +400,7 @@ function lib.init()
 			end
 			function toret3.toggle(name3)
 				local toret4={}
-				
+
 				toret4.state=false
 				toret4.changed=lib.newevent()
 				local button=Instance.new("TextButton",tab)
@@ -341,6 +410,7 @@ function lib.init()
 				button.Text=name3 or "button"
 				button.TextColor3=Color3.new(1,1,1)
 				button.Modal=true
+				button.ZIndex=tab.ZIndex
 				Instance.new("UIScale",button).Name="scale"
 				if amtofstuff~=0 then
 					tab[tostring(amtofstuff)].corner:Destroy()
@@ -349,6 +419,7 @@ function lib.init()
 				amtofstuff+=1
 				button.Name=tostring(amtofstuff)
 				cornertab("bot").Parent=button
+				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
 					button.scale.Scale=0
 				else
@@ -385,6 +456,7 @@ function lib.init()
 				local button=Instance.new("TextLabel",tab)
 				button.BackgroundColor3=uiclrset.key.neutralvariant
 				button.TextSize=12
+				button.ZIndex=tab.ZIndex
 				if amtofstuff~=0 then
 					tab[tostring(amtofstuff)].corner:Destroy()
 					cornertab("mid").Parent=tab[tostring(amtofstuff)]
@@ -392,6 +464,7 @@ function lib.init()
 				amtofstuff+=1
 				button.Name=tostring(amtofstuff)
 				cornertab("bot").Parent=button
+				simplehighlight(uiclrset.secondary).Parent=button
 				button.Size=UDim2.fromScale(1,1)
 				button.TextColor3=Color3.new(1,1,1)
 				button.Text=text1 or "label"
@@ -405,9 +478,29 @@ function lib.init()
 				toret4.instance=button
 				return toret4
 			end
-
+			
 			return toret3
 		end
+		
+		function toret2.showclrset()
+			local col=toret2.tab("color set")
+			for i, v in uiclrset do
+				if typeof(v)=="Color3"then
+					local aa=col.label(tostring(i)).instance
+					aa.BackgroundColor3=v
+					aa.Size=UDim2.fromOffset(200,25)
+				elseif typeof(v)=="table"then
+					local col1=toret2.tab(tostring(i))
+					for ii, vv in v do
+						local a=col1.label(tostring(ii)).instance
+						a.BackgroundColor3=vv
+						a.Size=UDim2.fromOffset(200,25)
+
+					end
+				end
+			end
+		end
+		
 		return toret2
 	end    
 	return toret1
