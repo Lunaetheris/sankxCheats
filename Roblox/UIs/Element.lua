@@ -1,7 +1,7 @@
 local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.7.8"
+local versionn="0.1.7.10"
 
 local lib={}
 lib.nver="Element "..versionn
@@ -206,6 +206,7 @@ end
 function lib.init()
 	local toret1={}
 	local ui=Instance.new("ScreenGui",gui)
+	ui.ResetOnSpawn=false
 
 	function toret1.window(name,shortcut,scl)
 		local toret2={}
@@ -451,6 +452,58 @@ function lib.init()
 
 				return toret4
 			end
+			function toret3.inputbox(name3,default)
+				local toret4={}
+				local btext=tostring(default) or ""
+
+				toret4.state=false
+				toret4.changed=lib.newevent()
+				local button=Instance.new("TextBox",tab)
+				button.BackgroundColor3=uiclrset.primary
+				button.TextSize=12
+				button.Size=UDim2.fromScale(1,1)
+				button.Text=name3 or "button"
+				button.TextColor3=Color3.new(1,1,1)
+				button.PlaceholderText=name3.."; "..tostring(btext)
+				button.ZIndex=tab.ZIndex
+				button.ClearTextOnFocus=false
+				Instance.new("UIScale",button).Name="scale"
+				if amtofstuff~=0 then
+					tab[tostring(amtofstuff)].corner:Destroy()
+					cornertab("mid").Parent=tab[tostring(amtofstuff)]
+				end
+				amtofstuff+=1
+				button.Name=tostring(amtofstuff)
+				cornertab("bot").Parent=button
+				simplehighlight(uiclrset.secondary).Parent=button
+				if minimized then
+					button.scale.Scale=0
+				else
+					button.scale.Scale=0
+					tween(button.scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1})
+				end
+				button.Focused:Connect(function()
+					button.Text=btext
+					tween(button,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.inverseprimary})
+				end)
+				button.FocusLost:Connect(function()
+					local newt=button.Text
+					if newt~=btext then
+						if #newt==0 then
+							btext=tostring(default)
+						else
+							btext=newt
+						end
+						toret4.changed:fire(btext)
+					end
+					button.Text=name3.."; "..btext
+					tween(button,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primary})
+				end)
+				button.Text=name3.."; "..tostring(btext)
+				toret4.instance=button
+				
+				return toret4
+			end
 			function toret3.label(text1)
 				local toret4={}
 				local button=Instance.new("TextLabel",tab)
@@ -488,14 +541,13 @@ function lib.init()
 				if typeof(v)=="Color3"then
 					local aa=col.label(tostring(i)).instance
 					aa.BackgroundColor3=v
-					aa.Size=UDim2.fromOffset(200,25)
+					aa.Size=UDim2.fromOffset(200,17.5)
 				elseif typeof(v)=="table"then
 					local col1=toret2.tab(tostring(i))
 					for ii, vv in v do
 						local a=col1.label(tostring(ii)).instance
 						a.BackgroundColor3=vv
-						a.Size=UDim2.fromOffset(200,25)
-
+						a.Size=UDim2.fromOffset(200,50)
 					end
 				end
 			end
@@ -504,8 +556,8 @@ function lib.init()
 		return toret2
 	end 
 	
-	function toret1.example()
-		local a1=toret1.window(nil,"X")
+	function toret1.example(clr)
+		local a1=toret1.window(nil,"X",clr)
 		local b1=a1.tab("Player")
 		local b2=a1.tab("Humanoid")
 		local b3=a1.tab("About")
@@ -544,12 +596,24 @@ function lib.init()
 				char.Humanoid.Health=0
 			end
 		end)
+		b2.inputbox("health","100").changed:connect(function(newvalue)
+			local value=tonumber(newvalue)
+			if value then
+				local char=game:GetService("Players").LocalPlayer.Character
+				if char then
+					char.Humanoid.Health=value
+				end
+			end
+		end)
 		b3.label("Example by Lunaetheris")
 		b3.label(versionn)
 		
 		b4.label("label")
 		b4.button("button")
 		b4.toggle("toggle")
+		b4.inputbox("inputbox","default")
+		
+		a1.showclrset()
 	end
 	
 	return toret1
