@@ -1,7 +1,7 @@
 local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.7.7"
+local versionn="0.1.7.8"
 
 local lib={}
 lib.nver="Element "..versionn
@@ -250,7 +250,7 @@ function lib.init()
 				end
 			end)
 		end
-		
+
 		local function tabFocus(tab)
 			for i, v in amtoftabs do
 				if v==tab then
@@ -288,7 +288,7 @@ function lib.init()
 				end
 			end
 		end
-		
+
 		function toret2.tab(name2)
 			local toret3={}
 			local amtofstuff=0
@@ -478,10 +478,10 @@ function lib.init()
 				toret4.instance=button
 				return toret4
 			end
-			
+
 			return toret3
 		end
-		
+
 		function toret2.showclrset()
 			local col=toret2.tab("color set")
 			for i, v in uiclrset do
@@ -500,9 +500,58 @@ function lib.init()
 				end
 			end
 		end
-		
+
 		return toret2
-	end    
+	end 
+	
+	function toret1.example()
+		local a1=toret1.window(nil,"X")
+		local b1=a1.tab("Player")
+		local b2=a1.tab("Humanoid")
+		local b3=a1.tab("About")
+		local b4=a1.tab("Classes")
+		
+		b1.label("Username; "..game.Players.LocalPlayer.Name)
+		b1.label("Displayname; "..game.Players.LocalPlayer.DisplayName)
+		b1.label("UserId; "..game.Players.LocalPlayer.UserId)
+		b2.toggle("Speed Boost").changed:connect(function(state)
+			local char=game:GetService("Players").LocalPlayer.Character
+			if state then
+				if char then
+					char.Humanoid.WalkSpeed=48
+				end
+			else
+				if char then
+					char.Humanoid.WalkSpeed=16
+				end
+			end
+		end)
+		b2.toggle("Jump Boost").changed:connect(function(state)
+			local char=game:GetService("Players").LocalPlayer.Character
+			if state then
+				if char then
+					char.Humanoid.JumpHeight=10
+				end
+			else
+				if char then
+					char.Humanoid.JumpHeight=5
+				end
+			end
+		end)
+		b2.button("reset").clicked:Connect(function()
+			local char=game:GetService("Players").LocalPlayer.Character
+			if char then
+				char.Humanoid.Health=0
+			end
+		end)
+		b3.label("Example by Lunaetheris")
+		b3.label(versionn)
+		
+		b4.label("label")
+		b4.button("button")
+		b4.toggle("toggle")
+	end
+	
 	return toret1
 end
 
