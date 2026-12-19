@@ -2,6 +2,7 @@ local ts=game:GetService("TweenService")
 local plrs=game:GetService("Players")
 local rs=game:GetService("ReplicatedStorage")
 local runs=game:GetService("RunService")
+local cs=game:GetService("CollectionService")
 local lplr=plrs.LocalPlayer
 local lib=loadstring(game:HttpGet('https://raw.githubusercontent.com/Lunaetheris/sankxCheats/refs/heads/main/Roblox/UIs/Element.lua'))()
 local init=lib.init()
@@ -85,8 +86,14 @@ function exithighlightcolor(high,rot)
         high.FillColor = Color3.new(1,0,0)
     end
 end
-local pcesplights = {}
-local exitlights = {}
+function hidingspothighlight()
+    local a=Instance.new("Highlight")
+    a.FillColor=Color3.new(1,.5,.5)
+    return a
+end
+local pcesplights={}
+local exitlights={}
+local hidingspotlights={}
 local hammeron
 local hammerlight
 local esps={
@@ -211,7 +218,37 @@ local esps={
         	end
         end,
     },
-    
+    hidingspots={
+        func=function()
+        	for _, model in cs:GetTagged("LOCKER") do
+                local hl=hidingspothighlight()
+                hl.Parent=model
+                table.insert(hidingspotlights, {model=model,instance=hl})
+            end
+
+            for _, model in cs:GetTagged("MUST_CRAWL") do
+                local hl=hidingspothighlight()
+                hl.Parent=model
+                table.insert(hidingspotlights, {model=model,instance=hl})
+            end
+            local cn=workspace.DescendantAdded:Connect(function(ins)
+                local taggs=cs:GetTags(ins)
+                if table.find(taggs, "LOCKER") or table.find(taggs, "MUST_CRAWL") then
+                    local hl=hidingspothighlight()
+                    hl.Parent=model
+                    table.insert(hidingspotlights, {model=model,instance=hl})
+                end
+            end)
+            return cn
+        end,
+        thread=nil,
+        cleanup=function()
+        	for _, tab in hidingspotlights do
+        	    tab.instance:Destroy()
+        	end
+            table.clear(hidingspotlights)
+        end,
+    },
 }
 
 local auts={
@@ -274,7 +311,7 @@ local viss={
         		local hum=char:WaitForChild("Humanoid")
                 workspace.CurrentCamera.CameraType=Enum.CameraType.Custom
                 workspace.CurrentCamera.CameraSubject=hum
-        		workspace.CurrentCamera.FieldOfView=80
+        		workspace.CurrentCamera.FieldOfView=85
         		tween(workspace.CurrentCamera,TweenInfo.new(.25,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{FieldOfView=70})
         	end)
         end,
@@ -351,28 +388,6 @@ function toggleVISthreadfor(type_)
     end
 end
 
---[[
-local debugwin=init.window("debug","RightShift")
-for _, splr in plrs:GetPlayers() do
-	for _, stat1 in plrstats do
-	local i1=splr:FindFirstChild(stat1)
-    if i1 then
-    	local v1=debugwin.tab(stat1..": "..splr.Name)
-    	for _, i2 in i1:GetChildren() do
-    		local label=v1.label(i2.Name..": "..tostring(i2.Value))
-            local ogclr=label.instance.BackgroundColor3
-            i2:GetPropertyChangedSignal("Value"):Connect(function()
-            	label.instance.Text=i2.Name..": "..tostring(i2.Value)
-                label.instance.BackgroundColor3=Color3.new(.5,.5,.5)
-                label.instance.TextWrapped=true
-                tween(label.instance,TweenInfo.new(.5,Enum.EasingStyle.Linear,Enum.EasingDirection.InOut),{BackgroundColor3=ogclr})
-            end)
-    	end
-        task.wait(.05)
-    end
-end
-end]]
-
 for toggle, _ in esps do
 	local button = esp.toggle(toggle)
     button.changed:connect(function(stat)
@@ -404,4 +419,28 @@ end
 for _, credit in credits do
 	cre.label(credit)
     task.wait(.05)
+end
+
+local debug=false
+if debug then
+    local debugwin=init.window("debug","RightShift")
+for _, splr in plrs:GetPlayers() do
+	for _, stat1 in plrstats do
+	local i1=splr:FindFirstChild(stat1)
+    if i1 then
+    	local v1=debugwin.tab(stat1..": "..splr.Name)
+    	for _, i2 in i1:GetChildren() do
+    		local label=v1.label(i2.Name..": "..tostring(i2.Value))
+            local ogclr=label.instance.BackgroundColor3
+            i2:GetPropertyChangedSignal("Value"):Connect(function()
+            	label.instance.Text=i2.Name..": "..tostring(i2.Value)
+                label.instance.BackgroundColor3=Color3.new(.5,.5,.5)
+                label.instance.TextWrapped=true
+                tween(label.instance,TweenInfo.new(.5,Enum.EasingStyle.Linear,Enum.EasingDirection.InOut),{BackgroundColor3=ogclr})
+            end)
+    	end
+        task.wait(.05)
+    end
+end
+end
 end
