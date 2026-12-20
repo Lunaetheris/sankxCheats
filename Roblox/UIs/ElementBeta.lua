@@ -267,6 +267,7 @@ function lib.init()
 		widgetlister.TextColor3=uiclrset.primary
 		widgetlister.Text='<font family="rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json">cube</font>'
 		widgetlister.RichText=true
+		widgetlister.Visible=false
 		widgetlister.TextSize=40
 		cornertab("mid").Parent=widgetlister
 		
