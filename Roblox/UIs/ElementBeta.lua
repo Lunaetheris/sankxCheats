@@ -850,5 +850,54 @@ function lib.newevent()
 	return funcs
 end
 
+function lib.vpp(value,fps)
+	local val = value
+	local curval = val
+	local delta = fps or 1/30
+	local funcs = {}
+	local funcadd = 1
+	local funcToCall = {}
+	funcs["changed"] = {}
+	funcs.value = val
+	local cor = coroutine.create(function()
+		while task.wait(delta) do
+			local nowval = funcs.Value
+			if nowval ~= curval then
+				curval = nowval
+				for _, functionn in funcToCall do
+					if functionn ~= nil then
+						local s,e = pcall(function()
+							functionn(nowval)
+						end)
+						if not s then
+							print("vpp call fail: "..tostring(e))
+						end
+					end
+				end
+			end
+		end
+	end)
+	coroutine.resume(cor)
+		function funcs.changed.connect(func)
+		local address = funcadd
+		funcToCall[tostring(address)]=func
+		funcadd+=1
+		return {disconnect = function() funcToCall[tostring(address)]=nil end}
+	end
+	function funcs:destroy()
+		funcToCall = {}
+		coroutine.close(cor)
+		funcs = nil
+	end
+	--[[
+	local metatab={
+		__newindex=function(t,key,val)
+			
+		end,
+	}
+	setmetatable(funcs,metatab)]]
+	return funcs	
+end
+
 return lib
 -- ignore i needed ts for github steak
