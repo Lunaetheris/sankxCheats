@@ -997,7 +997,7 @@ function lib.newevent()
 		funcadd += 1
 
 		return {
-			Disconnect = function()
+			disconnect = function()
 				funcToCall[address] = nil
 			end
 		}
@@ -1005,8 +1005,8 @@ function lib.newevent()
 
 	function funcs:once(func)
 		local connection
-		connection = funcs:Connect(function(...)
-			connection:Disconnect()
+		connection = funcs:connect(function(...)
+			connection:disconnect()
 			func(...)
 		end)
 		return connection
