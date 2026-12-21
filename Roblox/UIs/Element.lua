@@ -811,7 +811,6 @@ function lib.init()
 			end
 			
 			table.insert(amtofwidgets,{widget=tab,public=public})
-			tabFocus(tab)
 			
 			local amtofstats={}
 			
