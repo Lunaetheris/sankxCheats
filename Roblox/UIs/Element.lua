@@ -1,7 +1,7 @@
 local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.7.10"
+local versionn="0.1.8"
 
 local lib={}
 lib.nver="Element "..versionn
@@ -215,6 +215,12 @@ function lib.init()
 		window.BackgroundColor3=Color3.new(0,0,0)
 		window.Size=UDim2.fromScale(1,1)
 		window.BackgroundTransparency=.25
+
+		local widgetholder=Instance.new("Frame",ui)
+		widgetholder.BackgroundTransparency=1
+		widgetholder.Size=UDim2.fromScale(1,1)
+		widgetholder.ZIndex=0
+
 		local modalw=Instance.new("TextButton",window)
 		modalw.Size=UDim2.new(0,0,0,0)
 		modalw.BackgroundTransparency=1
@@ -226,31 +232,81 @@ function lib.init()
 		wgrad.Rotation=90
 
 		local amtoftabs={}
+		local amtofwidgets={}
 
 		local wlogo=if name then name else "Element "..versionn
 
 		local logo=Instance.new("TextLabel",window)
-		logo.Size=UDim2.fromScale(.4,.05)
-		logo.BackgroundTransparency=.5
-		logo.BackgroundColor3=uiclrset.primary
-		logo.Position=UDim2.fromScale(.5,.9)
-		logo.AnchorPoint=Vector2.new(.5,.9)
-		logo.TextScaled=true
-		logo.Text=wlogo.." | Show/Hide With "..shortcut
-		logo.TextTransparency=.25
-		logo.TextColor3=Color3.new(.9,.9,.9)
+		logo.Size=UDim2.new(.175,0,0,50)
+		logo.BackgroundColor3=uiclrset.primarycontainer
+		logo.Position=UDim2.new(.8725,-25,1,-25)
+		logo.AnchorPoint=Vector2.new(1,1)
+		logo.TextSize=25
+		logo.RichText=true
+		logo.Text=wlogo
+		logo.TextColor3=uiclrset.primary
 		cornertab("mid").Parent=logo
 
-		local sht
-		local s,e = pcall(function() sht = Enum.KeyCode[shortcut] end)
-		if s and sht then
-			uis.InputBegan:Connect(function(inp,b)
-				if b then return end
-				if inp.KeyCode==sht then
-					window.Visible = not window.Visible
-				end
-			end)
-		end
+		local shortcuttui=Instance.new("TextButton",window)
+		shortcuttui.Size=UDim2.new(.125,0,0,50)
+		shortcuttui.BackgroundColor3=uiclrset.primarycontainer
+		shortcuttui.AnchorPoint=Vector2.new(1,1)
+		shortcuttui.Position=UDim2.new(1,-25,1,-25)
+		shortcuttui.TextSize=25
+		shortcuttui.RichText=true
+		shortcuttui.AutoButtonColor=false
+		shortcuttui.Text=shortcut
+		shortcuttui.TextColor3=uiclrset.primary
+		cornertab("mid").Parent=shortcuttui
+
+		local widgetlister=Instance.new("TextButton",window)
+		widgetlister.Size=UDim2.fromOffset(50,50)
+		widgetlister.Position=UDim2.new(0,25,1,-75)
+		widgetlister.AutoButtonColor=false
+		widgetlister.BackgroundColor3=uiclrset.primarycontainer
+		widgetlister.TextColor3=uiclrset.primary
+		widgetlister.Text='<font family="rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json">cube</font>'
+		widgetlister.RichText=true
+		widgetlister.Visible=false
+		widgetlister.TextSize=40
+		cornertab("mid").Parent=widgetlister
+
+		local wlysize=50
+		local widgetlist=Instance.new("Frame",window)
+		local wlposs={open=UDim2.new(0,25,1,-90),close=UDim2.new(0,-251,1,-90)}
+		widgetlist.Size=UDim2.fromOffset(250,0)
+		widgetlist.Position=wlposs.close
+		widgetlist.AnchorPoint=Vector2.new(0,1)
+		widgetlist.BackgroundColor3=uiclrset.primarycontainer
+		cornertab("mid").Parent=widgetlist
+
+		widgetlister.MouseEnter:Connect(function()
+			widgetlister.Text="Widgets"
+			tween(widgetlister,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primary,TextColor3=uiclrset.primarycontainer,Size=UDim2.fromOffset(150,50),TextSize=25})
+		end)
+		widgetlister.MouseLeave:Connect(function()
+			widgetlister.Text='<font family="rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json">cube</font>'
+			tween(widgetlister,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer,TextColor3=uiclrset.primary,Size=UDim2.fromOffset(50,50),TextSize=40})
+		end)
+		widgetlister.MouseButton1Click:Connect(function()
+			if widgetlist.Position==wlposs.open then
+				tween(widgetlist,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=wlposs.close})
+			elseif widgetlist.Position==wlposs.close then
+				tween(widgetlist,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=wlposs.open})
+			end
+		end)
+
+		shortcuttui.MouseEnter:Connect(function()
+			shortcuttui.Text="Hide UI"
+			tween(shortcuttui,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primary,TextColor3=uiclrset.primarycontainer})
+		end)
+		shortcuttui.MouseLeave:Connect(function()
+			shortcuttui.Text=shortcut
+			tween(shortcuttui,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer,TextColor3=uiclrset.primary})
+		end)
+		shortcuttui.MouseButton1Click:Connect(function()
+			window.Visible = not window.Visible
+		end)
 
 		local function tabFocus(tab)
 			for i, v in amtoftabs do
@@ -289,6 +345,120 @@ function lib.init()
 				end
 			end
 		end
+		
+		local function getwidgets(public)
+			local a={}
+			if public then
+				for _, v in amtofwidgets do
+					if v.public then
+						table.insert(a,v)
+					end
+				end
+			else
+				for _, v in amtofwidgets do
+					if not v.public then
+						table.insert(a,v)
+					end
+				end
+			end
+			return a
+		end
+		
+		local function publictogglewidget(txt,widget)
+			--wlposs={open=UDim2.new(0,25,1,-(wlysize+40)),close=UDim2.new(0,-251,1,-(wlysize+40))}
+			local toret3={}
+			local statee=lib.vpp(false)
+			
+			widgetlist.Size+=UDim2.fromOffset(0,wlysize)
+			local paddd=5
+			local booll=Instance.new("TextButton",widgetlist)
+			booll.Size=UDim2.fromOffset(240,42)
+			booll.Position=UDim2.fromOffset(5,(#getwidgets(true)-1)*50+paddd)
+			booll.BackgroundTransparency=.75
+			booll.BackgroundColor3=uiclrset.inverseprimary
+			booll.AutoButtonColor=false
+			booll.Text=""
+			local blabel=Instance.new("TextLabel",booll)
+			blabel.BackgroundTransparency=1
+			blabel.Text=txt
+			blabel.TextSize=16
+			blabel.TextColor3=Color3.new(1,1,1)
+			blabel.Size=UDim2.fromScale(.7,1)
+			blabel.Position=UDim2.fromOffset(5,0)
+			blabel.TextXAlignment=Enum.TextXAlignment.Left
+			local toggleframe=Instance.new("Frame",booll)
+			toggleframe.BackgroundColor3=uiclrset.secondarycontainer
+			toggleframe.Size=UDim2.fromScale(.225,.7)
+			toggleframe.Position=UDim2.fromScale(.75,.15)
+			local toggleball=Instance.new("Frame",toggleframe)
+			toggleball.Size=UDim2.fromOffset(toggleframe.AbsoluteSize.Y-10,toggleframe.AbsoluteSize.Y-10)
+			toggleball.Position=UDim2.fromOffset(5,5)
+			toggleball.BackgroundColor3=uiclrset.secondary
+			local togglestroke=Instance.new("UIStroke",toggleframe)
+			togglestroke.Color=uiclrset.secondary
+			
+			function toret3.set(bool)
+				if typeof(bool)=="boolean"then
+					statee.value=bool
+				else
+					statee.value=not statee.value
+				end
+			end
+			
+			local function updateButton(val)
+				if val then
+					tween(toggleframe,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.inverseprimary})
+					tween(toggleball,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{BackgroundColor3=Color3.new(1,1,1),Position=UDim2.fromOffset(toggleframe.AbsoluteSize.X-toggleball.AbsoluteSize.Y-5,5)})
+					tween(togglestroke,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Color=Color3.new(1,1,1),Transparency=.5})
+				else
+					tween(toggleframe,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.secondarycontainer})
+					tween(toggleball,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.secondary,Position=UDim2.fromOffset(5,5)})
+					tween(togglestroke,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Color=uiclrset.secondary,Transparency=0})
+				end
+			end
+			
+			statee.changed:connect(function(nvalue)
+				task.spawn(updateButton,nvalue)
+				widget.Visible=nvalue
+			end)
+			
+			booll.MouseButton1Click:Connect(function()
+				toret3.set()
+			end)
+			
+			cornertab("mid").Parent=booll
+			cornertab("mid").Parent=toggleframe
+			cornertab("mid").Parent=toggleball
+			
+			return toret3
+		end
+
+		local function tabUnfocus(tab)
+			tab.ZIndex=0
+			for _, ins in tab:GetChildren() do
+				if propexists(ins,"ZIndex") then
+					ins.ZIndex=0
+					if ins.Name=="0"then
+						for _, ins2 in ins:GetChildren() do
+							if propexists(ins2,"ZIndex") then
+								ins2.ZIndex=0
+							end
+						end
+					end
+				end
+			end
+		end
+
+		local sht
+		local s,e = pcall(function() sht = Enum.KeyCode[shortcut] end)
+		if s and sht then
+			uis.InputBegan:Connect(function(inp,b)
+				if b then return end
+				if inp.KeyCode==sht then
+					window.Visible = not window.Visible
+				end
+			end)
+		end
 
 		function toret2.tab(name2)
 			local toret3={}
@@ -299,7 +469,7 @@ function lib.init()
 			local tabxp=10
 
 			local tab=Instance.new("Frame",window)
-			tab.Size=UDim2.fromOffset(200,50)
+			tab.Size=UDim2.fromOffset(200,45)
 			tab.Position=UDim2.fromOffset(150+(#amtoftabs)*(tabxs+tabxp),50)
 			tab.BackgroundColor3=uiclrset.inverseprimary
 			cornertab("top").Parent=tab
@@ -310,12 +480,15 @@ function lib.init()
 			UIDragger.DragStart:Connect(function()
 				tabFocus(tab)
 			end)
+
 			local List=Instance.new("UIListLayout",tab)
 			List.SortOrder=Enum.SortOrder.LayoutOrder
 			List.Padding=UDim.new(0,5)
+
 			local tframe=Instance.new("Frame",tab)
 			tframe.BackgroundTransparency=1
 			tframe.Size=UDim2.fromScale(1,1)
+
 			local logo1=Instance.new("TextLabel",tframe)
 			logo1.BackgroundTransparency=1
 			logo1.Size=UDim2.fromScale(.6,.9)
@@ -325,6 +498,7 @@ function lib.init()
 			logo1.TextSize=12
 			logo1.Text=name2 or "tab"
 			tframe.Name=tostring(amtofstuff)
+
 			local minimize=Instance.new("TextButton",tframe)
 			minimize.Size=UDim2.fromOffset(30,30)
 			minimize.Position=UDim2.fromScale(.95,.5)
@@ -335,13 +509,13 @@ function lib.init()
 			minimize.AutoButtonColor=false
 			cornertab("mid").Parent=minimize
 			minimize.Text="-"
+
 			minimize.MouseEnter:Connect(function()
 				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
 			end)
 			minimize.MouseLeave:Connect(function()
 				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
 			end)
-
 			minimize.MouseButton1Click:Connect(function()
 				if minimized then
 					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,5),BottomRightRadius=UDim.new(0,5)})end)
@@ -501,7 +675,7 @@ function lib.init()
 				end)
 				button.Text=name3.."; "..tostring(btext)
 				toret4.instance=button
-				
+
 				return toret4
 			end
 			function toret3.label(text1)
@@ -535,6 +709,198 @@ function lib.init()
 			return toret3
 		end
 
+		function toret2.widget(name2,public)
+			local toret3={}
+			local amtofstuff=0
+			local minimized=false
+			public=if typeof(public)=="boolean" and not public then false else true
+
+			local tabxs=350
+			local tabxp=10
+
+			local tab=Instance.new("Frame",widgetholder)
+			tab.Size=UDim2.fromOffset(tabxs,50)
+			tab.Position=UDim2.fromOffset(150+(#amtofwidgets)*(tabxs+tabxp),50)
+			tab.BackgroundColor3=uiclrset.inverseprimary
+			tab.Visible=false
+			cornertab("top").Parent=tab
+			simplehighlight(uiclrset.secondary).Parent=tab
+			local UIDragger=Instance.new("UIDragDetector",tab)
+			UIDragger.CursorIcon="rbxasset://textures/cursors/KeyboardMouse/ArrowFarCursor.png"
+			UIDragger.ActivatedCursorIcon="rbxasset://textures/cursors/KeyboardMouse/ArrowFarCursor.png"
+			local List=Instance.new("UIListLayout",tab)
+			List.SortOrder=Enum.SortOrder.LayoutOrder
+			List.Padding=UDim.new(0,5)
+			local tframe=Instance.new("Frame",tab)
+			tframe.BackgroundTransparency=1
+			tframe.Size=UDim2.fromScale(1,1)
+			local logo1=Instance.new("TextLabel",tframe)
+			logo1.BackgroundTransparency=1
+			logo1.Size=UDim2.fromScale(.6,.9)
+			logo1.Position=UDim2.fromScale(.05,.5)
+			logo1.AnchorPoint=Vector2.new(0,.5)
+			logo1.TextColor3=Color3.new(1,1,1)
+			logo1.TextSize=12
+			logo1.Text=name2 or "tab"
+			tframe.Name=tostring(amtofstuff)
+			local minimize=Instance.new("TextButton",tframe)
+			minimize.Size=UDim2.fromOffset(30,30)
+			minimize.Position=UDim2.fromScale(.85,.5)
+			minimize.AnchorPoint=Vector2.new(1,.5)
+			minimize.BackgroundColor3=uiclrset.primarycontainer
+			minimize.TextColor3=Color3.new(1,1,1)
+			minimize.TextScaled=true
+			minimize.AutoButtonColor=false
+			cornertab("mid").Parent=minimize
+			minimize.Text="-"
+
+			local closeb=Instance.new("TextButton",tframe)
+			closeb.Size=UDim2.fromOffset(30,30)
+			closeb.Position=UDim2.fromScale(.95,.5)
+			closeb.AnchorPoint=Vector2.new(1,.5)
+			closeb.BackgroundColor3=uiclrset.primarycontainer
+			closeb.TextColor3=Color3.new(1,1,1)
+			closeb.TextScaled=true
+			closeb.AutoButtonColor=false
+			cornertab("mid").Parent=closeb
+			closeb.Text="x"
+			
+			local whold=Instance.new("Frame",tab)
+			whold.BackgroundColor3=uiclrset.key.neutralvariant
+			whold.Size=UDim2.fromScale(1,0)
+			whold.ZIndex=-1
+			cornertab("bot").Parent=whold
+			Instance.new("UIScale",whold).Name="scale"
+
+			minimize.MouseEnter:Connect(function()
+				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
+			end)
+			minimize.MouseLeave:Connect(function()
+				tween(minimize,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
+			end)
+			minimize.MouseButton1Click:Connect(function()
+				if minimized then
+					task.spawn(function()tween(tab.corner,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,5),BottomRightRadius=UDim.new(0,5)})end)
+					tween(whold.scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1})
+					task.wait(.125)
+					minimized=false
+				else
+					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,15),BottomRightRadius=UDim.new(0,15)})end)
+					tween(whold.scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=0})
+					task.wait(.125)
+					minimized=true
+				end
+			end)
+			
+			closeb.MouseEnter:Connect(function()
+				tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
+			end)
+			closeb.MouseLeave:Connect(function()
+				tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
+			end)
+			closeb.MouseButton1Click:Connect(function()
+				toret3.setvisibility(false)
+			end)
+
+			tab.ZIndex=-1
+			for _, v in tab:GetDescendants() do
+				if propexists(v,"ZIndex") then
+					v.ZIndex=-1
+				end
+			end
+			
+			table.insert(amtofwidgets,{widget=tab,public=public})
+			tabFocus(tab)
+			
+			local amtofstats={}
+			
+			if #getwidgets(true)>0 then
+				widgetlister.Visible=true
+			end
+			
+			if public then
+				local a=publictogglewidget(name2,tab)
+				toret3.setvisibility=a.set
+			else
+				toret3.setvisibility=function(a)
+					if typeof(a)=="boolean"then
+						tab.Visible=a
+					else
+						tab.Visible=not tab.Visible
+					end
+				end
+			end
+			
+			local paddd=5
+			function toret3.progressbar(name3,default)
+				local toret4={}
+				
+				default = default or 0
+				whold.Size+=UDim2.fromScale(0,1)
+				local holder=Instance.new("Frame",whold)
+				holder.BackgroundTransparency=1
+				holder.Position=UDim2.fromOffset(0,#amtofstats*50+paddd)
+				holder.Size=UDim2.new(1,0,0,tab.AbsoluteSize.Y-7)
+				holder.ZIndex=-1
+				local bar=Instance.new("Frame",holder)
+				bar.BackgroundTransparency=1
+				bar.Size=UDim2.fromScale(.95,.32)
+				bar.Position=UDim2.fromScale(.5,.9)
+				bar.AnchorPoint=Vector2.new(.5,.9)
+				local innerbar=Instance.new("Frame",bar)
+				innerbar.Size=UDim2.fromScale(0,1)
+				innerbar.Position=UDim2.fromScale(0,.5)
+				innerbar.AnchorPoint=Vector2.new(0,.5)
+				innerbar.BackgroundColor3=uiclrset.tertiary
+				local outerbar=Instance.new("Frame",bar)
+				outerbar.Size=UDim2.fromScale(0,1)
+				outerbar.Position=UDim2.fromScale(1,.5)
+				outerbar.AnchorPoint=Vector2.new(1,.5)
+				outerbar.BackgroundColor3=uiclrset.key.tertiary
+				cornertab("mid").Parent=innerbar
+				cornertab("mid").Parent=outerbar
+				
+				local label=Instance.new("TextLabel",holder)
+				label.Position=UDim2.fromScale(.025,0)
+				label.BackgroundTransparency=1
+				label.TextColor3=Color3.new(1,1,1)
+				label.Text=name3
+				label.TextScaled=true
+				label.Size=UDim2.fromScale(.5,.5)
+				label.TextXAlignment=Enum.TextXAlignment.Left
+				
+				local function update(value)
+					value=math.min(1,value)
+					value=math.max(0,value)
+					innerbar.Size=UDim2.fromScale(value,1)
+					if value>=1 then
+						outerbar.Size=UDim2.fromScale(0,1)
+					elseif value<=0 then
+						outerbar.Size=UDim2.fromScale(1,1)
+					else
+						outerbar.Size=UDim2.fromScale(1-value-0.02,1)
+					end
+				end
+				
+				function toret4.set(val)
+					if typeof(val)=="number"then update(val) end
+				end
+				
+				for _, v in holder:GetDescendants() do
+					if propexists(v,"ZIndex") then
+						v.ZIndex=-1
+					end
+				end
+				
+				update(default)
+				table.insert(amtofstats,holder)
+				
+				return toret4
+			end
+
+			return toret3
+		end
+
 		function toret2.showclrset()
 			local col=toret2.tab("color set")
 			for i, v in uiclrset do
@@ -555,14 +921,14 @@ function lib.init()
 
 		return toret2
 	end 
-	
+
 	function toret1.example(clr)
 		local a1=toret1.window(nil,"X",clr)
 		local b1=a1.tab("Player")
 		local b2=a1.tab("Humanoid")
 		local b3=a1.tab("About")
 		local b4=a1.tab("Classes")
-		
+
 		b1.label("Username; "..game.Players.LocalPlayer.Name)
 		b1.label("Displayname; "..game.Players.LocalPlayer.DisplayName)
 		b1.label("UserId; "..game.Players.LocalPlayer.UserId)
@@ -607,15 +973,15 @@ function lib.init()
 		end)
 		b3.label("Example by Lunaetheris")
 		b3.label(versionn)
-		
+
 		b4.label("label")
 		b4.button("button")
 		b4.toggle("toggle")
 		b4.inputbox("inputbox","default")
-		
+
 		a1.showclrset()
 	end
-	
+
 	return toret1
 end
 
@@ -666,6 +1032,55 @@ function lib.newevent()
 	end
 
 	return funcs
+end
+
+function lib.vpp(value,fps)
+	local val = value
+	local curval = val
+	local delta = fps or 1/30
+	local funcs = {}
+	local funcadd = 1
+	local funcToCall = {}
+	funcs["changed"] = {}
+	funcs.value = val
+	local cor = coroutine.create(function()
+		while task.wait(delta) do
+			local nowval = funcs.value
+			if nowval ~= curval then
+				curval = nowval
+				for _, functionn in funcToCall do
+					if functionn ~= nil then
+						local s,e = pcall(function()
+							functionn(nowval)
+						end)
+						if not s then
+							print("vpp call fail: "..tostring(e))
+						end
+					end
+				end
+			end
+		end
+	end)
+	coroutine.resume(cor)
+	function funcs.changed:connect(func)
+		local address = funcadd
+		funcToCall[tostring(address)]=func
+		funcadd+=1
+		return {disconnect = function() funcToCall[tostring(address)]=nil end}
+	end
+	function funcs:destroy()
+		funcToCall = {}
+		coroutine.close(cor)
+		funcs = nil
+	end
+	--[[
+	local metatab={
+		__newindex=function(t,key,val)
+			
+		end,
+	}
+	setmetatable(funcs,metatab)]]
+	return funcs	
 end
 
 return lib
