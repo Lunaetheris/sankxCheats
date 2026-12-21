@@ -1,7 +1,7 @@
 local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.8"
+local versionn="0.1.8.1"
 
 local lib={}
 lib.nver="Element "..versionn
@@ -753,17 +753,6 @@ function lib.init()
 			minimize.AutoButtonColor=false
 			cornertab("mid").Parent=minimize
 			minimize.Text="-"
-
-			local closeb=Instance.new("TextButton",tframe)
-			closeb.Size=UDim2.fromOffset(30,30)
-			closeb.Position=UDim2.fromScale(.95,.5)
-			closeb.AnchorPoint=Vector2.new(1,.5)
-			closeb.BackgroundColor3=uiclrset.primarycontainer
-			closeb.TextColor3=Color3.new(1,1,1)
-			closeb.TextScaled=true
-			closeb.AutoButtonColor=false
-			cornertab("mid").Parent=closeb
-			closeb.Text="x"
 			
 			local whold=Instance.new("Frame",tab)
 			whold.BackgroundColor3=uiclrset.key.neutralvariant
@@ -791,17 +780,29 @@ function lib.init()
 					minimized=true
 				end
 			end)
-			
-			closeb.MouseEnter:Connect(function()
-				tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
-			end)
-			closeb.MouseLeave:Connect(function()
-				tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
-			end)
-			closeb.MouseButton1Click:Connect(function()
-				toret3.setvisibility(false)
-			end)
 
+			if public then
+				local closeb=Instance.new("TextButton",tframe)
+				closeb.Size=UDim2.fromOffset(30,30)
+				closeb.Position=UDim2.fromScale(.95,.5)
+				closeb.AnchorPoint=Vector2.new(1,.5)
+				closeb.BackgroundColor3=uiclrset.primarycontainer
+				closeb.TextColor3=Color3.new(1,1,1)
+				closeb.TextScaled=true
+				closeb.AutoButtonColor=false
+				cornertab("mid").Parent=closeb
+				closeb.Text="x"
+				closeb.MouseEnter:Connect(function()
+					tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
+				end)
+				closeb.MouseLeave:Connect(function()
+					tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
+				end)
+				closeb.MouseButton1Click:Connect(function()
+					toret3.setvisibility(false)
+				end)	
+			end
+			
 			tab.ZIndex=-1
 			for _, v in tab:GetDescendants() do
 				if propexists(v,"ZIndex") then
