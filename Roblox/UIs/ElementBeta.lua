@@ -861,7 +861,7 @@ function lib.vpp(value,fps)
 	funcs.value = val
 	local cor = coroutine.create(function()
 		while task.wait(delta) do
-			local nowval = funcs.Value
+			local nowval = funcs.value
 			if nowval ~= curval then
 				curval = nowval
 				for _, functionn in funcToCall do
