@@ -1,7 +1,7 @@
 local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.8 BETA"
+local versionn="0.1.8.2 Beta" -- this comment is for update log, ignore
 
 local lib={}
 lib.nver="Element "..versionn
@@ -158,30 +158,54 @@ function propexists(a,b)
 	return pcall(function()local _=a[b]end)
 end
 
-function cornertab(type_)
+function cornertab(type_,ins)
 	if type_=="top"then
-		local s=Instance.new("UICorner")
-		s.Name="corner"
-		s.CornerRadius=UDim.new(0,0)
-		s.TopLeftRadius=UDim.new(0,15)
-		s.TopRightRadius=UDim.new(0,15)
-		s.BottomLeftRadius=UDim.new(0,5)
-		s.BottomRightRadius=UDim.new(0,5)
-		return s
+		if typeof(ins)=="Instance" and ins.ClassName=="UICorner" then
+			ins.CornerRadius=UDim.new(0,0)
+			ins.TopLeftRadius=UDim.new(0,15)
+			ins.TopRightRadius=UDim.new(0,15)
+			ins.BottomLeftRadius=UDim.new(0,5)
+			ins.BottomRightRadius=UDim.new(0,5)
+		else
+			local s=Instance.new("UICorner")
+			s.Name="corner"
+			s.CornerRadius=UDim.new(0,0)
+			s.TopLeftRadius=UDim.new(0,15)
+			s.TopRightRadius=UDim.new(0,15)
+			s.BottomLeftRadius=UDim.new(0,5)
+			s.BottomRightRadius=UDim.new(0,5)
+			return s
+		end
 	elseif type_=="mid"then
-		local s=Instance.new("UICorner")
-		s.Name="corner"
-		s.CornerRadius=UDim.new(0,5)
-		return s
+		if typeof(ins)=="Instance" and ins.ClassName=="UICorner" then
+			ins.CornerRadius=UDim.new(0,0)
+			ins.TopLeftRadius=UDim.new(0,5)
+			ins.TopRightRadius=UDim.new(0,5)
+			ins.BottomLeftRadius=UDim.new(0,5)
+			ins.BottomRightRadius=UDim.new(0,5)
+		else
+			local s=Instance.new("UICorner")
+			s.Name="corner"
+			s.CornerRadius=UDim.new(0,5)
+			return s
+		end
 	elseif type_=="bot"then
-		local s=Instance.new("UICorner")
-		s.Name="corner"
-		s.CornerRadius=UDim.new(0,0)
-		s.TopLeftRadius=UDim.new(0,5)
-		s.TopRightRadius=UDim.new(0,5)
-		s.BottomLeftRadius=UDim.new(0,15)
-		s.BottomRightRadius=UDim.new(0,15)
-		return s
+		if typeof(ins)=="Instance" and ins.ClassName=="UICorner" then
+			ins.CornerRadius=UDim.new(0,0)
+			ins.TopLeftRadius=UDim.new(0,5)
+			ins.TopRightRadius=UDim.new(0,5)
+			ins.BottomLeftRadius=UDim.new(0,15)
+			ins.BottomRightRadius=UDim.new(0,15)
+		else
+			local s=Instance.new("UICorner")
+			s.Name="corner"
+			s.CornerRadius=UDim.new(0,0)
+			s.TopLeftRadius=UDim.new(0,5)
+			s.TopRightRadius=UDim.new(0,5)
+			s.BottomLeftRadius=UDim.new(0,15)
+			s.BottomRightRadius=UDim.new(0,15)
+			return s
+		end
 	end
 end
 
@@ -310,6 +334,7 @@ function lib.init()
 
 		local function tabFocus(tab)
 			for i, v in amtoftabs do
+				v=v.instance
 				if v==tab then
 					if v.ZIndex==0 then 
 						v.ZIndex=1
@@ -345,7 +370,7 @@ function lib.init()
 				end
 			end
 		end
-		
+
 		local function getwidgets(public)
 			local a={}
 			if public then
@@ -363,12 +388,12 @@ function lib.init()
 			end
 			return a
 		end
-		
+
 		local function publictogglewidget(txt,widget)
 			--wlposs={open=UDim2.new(0,25,1,-(wlysize+40)),close=UDim2.new(0,-251,1,-(wlysize+40))}
 			local toret3={}
 			local statee=lib.vpp(false)
-			
+
 			widgetlist.Size+=UDim2.fromOffset(0,wlysize)
 			local paddd=5
 			local booll=Instance.new("TextButton",widgetlist)
@@ -396,7 +421,7 @@ function lib.init()
 			toggleball.BackgroundColor3=uiclrset.secondary
 			local togglestroke=Instance.new("UIStroke",toggleframe)
 			togglestroke.Color=uiclrset.secondary
-			
+
 			function toret3.set(bool)
 				if typeof(bool)=="boolean"then
 					statee.value=bool
@@ -404,7 +429,7 @@ function lib.init()
 					statee.value=not statee.value
 				end
 			end
-			
+
 			local function updateButton(val)
 				if val then
 					tween(toggleframe,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.inverseprimary})
@@ -416,20 +441,20 @@ function lib.init()
 					tween(togglestroke,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Color=uiclrset.secondary,Transparency=0})
 				end
 			end
-			
+
 			statee.changed:connect(function(nvalue)
 				task.spawn(updateButton,nvalue)
 				widget.Visible=nvalue
 			end)
-			
+
 			booll.MouseButton1Click:Connect(function()
 				toret3.set()
 			end)
-			
+
 			cornertab("mid").Parent=booll
 			cornertab("mid").Parent=toggleframe
 			cornertab("mid").Parent=toggleball
-			
+
 			return toret3
 		end
 
@@ -451,18 +476,31 @@ function lib.init()
 
 		local sht
 		local s,e = pcall(function() sht = Enum.KeyCode[shortcut] end)
+		local keybindlistener
 		if s and sht then
-			uis.InputBegan:Connect(function(inp,b)
+			keybindlistener=uis.InputBegan:Connect(function(inp,b)
 				if b then return end
 				if inp.KeyCode==sht then
 					window.Visible = not window.Visible
 				end
 			end)
 		end
+		
+		local function updatetabs()
+			for i=1,#amtoftabs do
+				amtoftabs[i].instance.Name=tostring(i)
+			end
+		end
+		
+		local function updatewidgets()
+			for i=1,#amtofwidgets do
+				amtofwidgets[i].instance.Name=tostring(i)
+			end
+		end
 
 		function toret2.tab(name2)
 			local toret3={}
-			local amtofstuff=0
+			local amtofstuff={}
 			local minimized=false
 
 			local tabxs=200
@@ -518,23 +556,54 @@ function lib.init()
 			end)
 			minimize.MouseButton1Click:Connect(function()
 				if minimized then
-					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,5),BottomRightRadius=UDim.new(0,5)})end)
-					for i=amtofstuff,1,-1 do
+					task.spawn(function()tween(tab.corner,TweenInfo.new(#amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,5),BottomRightRadius=UDim.new(0,5)})end)
+					for i=#amtofstuff,1,-1 do
 						tween(tab[tostring(i)].scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1})
 						task.wait(.75/15)
 					end
 					minimized=false
 				else
-					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,15),BottomRightRadius=UDim.new(0,15)})end)
-					for i=amtofstuff,1,-1 do
+					task.spawn(function()tween(tab.corner,TweenInfo.new(#amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,15),BottomRightRadius=UDim.new(0,15)})end)
+					for i=#amtofstuff,1,-1 do
 						tween(tab[tostring(i)].scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=0})
 						task.wait(.75/15)
 					end
 					minimized=true
 				end
 			end)
-			table.insert(amtoftabs,tab)
+			
+			local function updateelements()
+				for i=1, #amtofstuff do
+					amtofstuff[i].instance.Name=tostring(i)
+				end
+				for i=1, #amtofstuff do
+					if i~=#amtofstuff then
+						local el=tab:FindFirstChild(tostring(i))
+						if el then 
+							local corner=el:FindFirstChild("corner")
+							if corner then
+								cornertab("mid",corner) 
+							else
+								cornertab("mid").Parent=el
+							end
+						end
+					else
+						local el=tab:FindFirstChild(tostring(i))
+						if el then
+							local corner=el:FindFirstChild("corner")
+							if corner then
+								cornertab("bot",corner) 
+							else
+								cornertab("bot").Parent=el
+							end
+						end
+					end
+				end
+			end
+			
+			table.insert(amtoftabs,{instance=tab,prop=toret3})
 			tabFocus(tab)
+			updatetabs()
 			function toret3.button(name3)
 				local toret4={}
 
@@ -547,13 +616,9 @@ function lib.init()
 				button.Modal=true
 				button.ZIndex=tab.ZIndex
 				Instance.new("UIScale",button).Name="scale"
-				if amtofstuff~=0 then
-					tab[tostring(amtofstuff)].corner:Destroy()
-					cornertab("mid").Parent=tab[tostring(amtofstuff)]
-				end
-				amtofstuff+=1
+				table.insert(amtofstuff,{instance=button,prop=toret4})
 				button.Name=tostring(amtofstuff)
-				cornertab("bot").Parent=button
+				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
 					button.scale.Scale=0
@@ -570,7 +635,13 @@ function lib.init()
 				button.AutoButtonColor=false
 				toret4.clicked=button.MouseButton1Click
 				toret4.instance=button
-
+				function toret4.remove()
+					updateelements()
+					table.clear(toret4)
+					table.remove(amtofstuff,tonumber(button.Name))
+					button:Destroy()
+					updateelements()
+				end
 				return toret4
 			end
 			function toret3.toggle(name3)
@@ -587,13 +658,9 @@ function lib.init()
 				button.Modal=true
 				button.ZIndex=tab.ZIndex
 				Instance.new("UIScale",button).Name="scale"
-				if amtofstuff~=0 then
-					tab[tostring(amtofstuff)].corner:Destroy()
-					cornertab("mid").Parent=tab[tostring(amtofstuff)]
-				end
-				amtofstuff+=1
+				table.insert(amtofstuff,{instance=button,prop=toret4})
 				button.Name=tostring(amtofstuff)
-				cornertab("bot").Parent=button
+				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
 					button.scale.Scale=0
@@ -623,7 +690,13 @@ function lib.init()
 				end)
 				button.AutoButtonColor=false
 				toret4.instance=button
-
+				function toret4.remove()
+					updateelements()
+					table.clear(toret4)
+					table.remove(amtofstuff,tonumber(button.Name))
+					button:Destroy()
+					updateelements()
+				end
 				return toret4
 			end
 			function toret3.inputbox(name3,default)
@@ -642,13 +715,9 @@ function lib.init()
 				button.ZIndex=tab.ZIndex
 				button.ClearTextOnFocus=false
 				Instance.new("UIScale",button).Name="scale"
-				if amtofstuff~=0 then
-					tab[tostring(amtofstuff)].corner:Destroy()
-					cornertab("mid").Parent=tab[tostring(amtofstuff)]
-				end
-				amtofstuff+=1
+				table.insert(amtofstuff,{instance=button,prop=toret4})
 				button.Name=tostring(amtofstuff)
-				cornertab("bot").Parent=button
+				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
 					button.scale.Scale=0
@@ -675,7 +744,14 @@ function lib.init()
 				end)
 				button.Text=name3.."; "..tostring(btext)
 				toret4.instance=button
-
+				function toret4.remove()
+					updateelements()
+					toret4.changed:destroy()
+					table.clear(toret4)
+					table.remove(amtofstuff,tonumber(button.Name))
+					button:Destroy()
+					updateelements()
+				end
 				return toret4
 			end
 			function toret3.label(text1)
@@ -684,13 +760,9 @@ function lib.init()
 				button.BackgroundColor3=uiclrset.key.neutralvariant
 				button.TextSize=12
 				button.ZIndex=tab.ZIndex
-				if amtofstuff~=0 then
-					tab[tostring(amtofstuff)].corner:Destroy()
-					cornertab("mid").Parent=tab[tostring(amtofstuff)]
-				end
-				amtofstuff+=1
+				table.insert(amtofstuff,{instance=button,prop=toret4})
 				button.Name=tostring(amtofstuff)
-				cornertab("bot").Parent=button
+				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				button.Size=UDim2.fromScale(1,1)
 				button.TextColor3=Color3.new(1,1,1)
@@ -702,10 +774,28 @@ function lib.init()
 					button.scale.Scale=0
 					tween(button.scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1})
 				end
+				function toret4.remove()
+					updateelements()
+					table.clear(toret4)
+					table.remove(amtofstuff,tonumber(button.Name))
+					button:Destroy()
+					updateelements()
+				end	
 				toret4.instance=button
 				return toret4
 			end
-
+			
+			function toret3.remove()
+				updatetabs()
+				for _, el in amtofstuff do
+					el.prop.remove()
+				end
+				table.remove(amtoftabs,tonumber(tab.Name))
+				tab:Destroy()
+				table.clear(toret3)
+				updatetabs()
+			end
+				
 			return toret3
 		end
 
@@ -754,17 +844,6 @@ function lib.init()
 			cornertab("mid").Parent=minimize
 			minimize.Text="-"
 
-			local closeb=Instance.new("TextButton",tframe)
-			closeb.Size=UDim2.fromOffset(30,30)
-			closeb.Position=UDim2.fromScale(.95,.5)
-			closeb.AnchorPoint=Vector2.new(1,.5)
-			closeb.BackgroundColor3=uiclrset.primarycontainer
-			closeb.TextColor3=Color3.new(1,1,1)
-			closeb.TextScaled=true
-			closeb.AutoButtonColor=false
-			cornertab("mid").Parent=closeb
-			closeb.Text="x"
-			
 			local whold=Instance.new("Frame",tab)
 			whold.BackgroundColor3=uiclrset.key.neutralvariant
 			whold.Size=UDim2.fromScale(1,0)
@@ -791,16 +870,28 @@ function lib.init()
 					minimized=true
 				end
 			end)
-			
-			closeb.MouseEnter:Connect(function()
-				tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
-			end)
-			closeb.MouseLeave:Connect(function()
-				tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
-			end)
-			closeb.MouseButton1Click:Connect(function()
-				toret3.setvisibility(false)
-			end)
+
+			if public then
+				local closeb=Instance.new("TextButton",tframe)
+				closeb.Size=UDim2.fromOffset(30,30)
+				closeb.Position=UDim2.fromScale(.95,.5)
+				closeb.AnchorPoint=Vector2.new(1,.5)
+				closeb.BackgroundColor3=uiclrset.primarycontainer
+				closeb.TextColor3=Color3.new(1,1,1)
+				closeb.TextScaled=true
+				closeb.AutoButtonColor=false
+				cornertab("mid").Parent=closeb
+				closeb.Text="x"
+				closeb.MouseEnter:Connect(function()
+					tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.ontertiary})
+				end)
+				closeb.MouseLeave:Connect(function()
+					tween(closeb,TweenInfo.new(.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{BackgroundColor3=uiclrset.primarycontainer})
+				end)
+				closeb.MouseButton1Click:Connect(function()
+					toret3.setvisibility(false)
+				end)	
+			end
 
 			tab.ZIndex=-1
 			for _, v in tab:GetDescendants() do
@@ -808,16 +899,16 @@ function lib.init()
 					v.ZIndex=-1
 				end
 			end
-			
-			table.insert(amtofwidgets,{widget=tab,public=public})
-			tabFocus(tab)
-			
+
+			table.insert(amtofwidgets,{instance=tab,public=public,prop=toret3})
+			updatewidgets()
+
 			local amtofstats={}
-			
+
 			if #getwidgets(true)>0 then
 				widgetlister.Visible=true
 			end
-			
+
 			if public then
 				local a=publictogglewidget(name2,tab)
 				toret3.setvisibility=a.set
@@ -832,9 +923,19 @@ function lib.init()
 			end
 			
 			local paddd=5
+			local function updateelements()
+				for i=1,#amtofstats do
+					amtofstats[i].instance.Name=tostring(i)
+				end
+				for i=1,#amtofstats do
+					amtofstats[i].instance.Position=UDim2.fromOffset(0,i*50+paddd)
+				end
+				whold.Size=UDim2.fromScale(1,#amtofstats)
+			end
+
 			function toret3.progressbar(name3,default)
 				local toret4={}
-				
+
 				default = default or 0
 				whold.Size+=UDim2.fromScale(0,1)
 				local holder=Instance.new("Frame",whold)
@@ -859,7 +960,7 @@ function lib.init()
 				outerbar.BackgroundColor3=uiclrset.key.tertiary
 				cornertab("mid").Parent=innerbar
 				cornertab("mid").Parent=outerbar
-				
+
 				local label=Instance.new("TextLabel",holder)
 				label.Position=UDim2.fromScale(.025,0)
 				label.BackgroundTransparency=1
@@ -868,7 +969,7 @@ function lib.init()
 				label.TextScaled=true
 				label.Size=UDim2.fromScale(.5,.5)
 				label.TextXAlignment=Enum.TextXAlignment.Left
-				
+
 				local function update(value)
 					value=math.min(1,value)
 					value=math.max(0,value)
@@ -881,21 +982,41 @@ function lib.init()
 						outerbar.Size=UDim2.fromScale(1-value-0.02,1)
 					end
 				end
-				
+
 				function toret4.set(val)
 					if typeof(val)=="number"then update(val) end
 				end
-				
+
 				for _, v in holder:GetDescendants() do
 					if propexists(v,"ZIndex") then
 						v.ZIndex=-1
 					end
 				end
-				
+
 				update(default)
-				table.insert(amtofstats,holder)
+				table.insert(amtofstats,{instance=holder,prop=toret4})
+				updateelements()
 				
+				function toret4.remove()
+					updateelements()
+					table.clear(toret4)
+					table.remove(amtofstuff,tonumber(holder.Name))
+					holder:Destroy()
+					updateelements()
+				end
+
 				return toret4
+			end
+			
+			function toret3.remove()
+				updatetabs()
+				for _, el in amtofstuff do
+					el.prop.remove()
+				end
+				table.remove(amtofwidgets,tonumber(tab.Name))
+				tab:Destroy()
+				table.clear(toret3)
+				updatetabs()
 			end
 
 			return toret3
@@ -918,7 +1039,20 @@ function lib.init()
 				end
 			end
 		end
-
+		
+		function toret2.remove()
+			for _, tab in amtoftabs do
+				tab.prop.remove()
+				task.wait()
+			end
+			for _, wid in amtofwidgets do
+				wid.prop.remove()
+				task.wait()
+			end
+			keybindlistener:Disconnect()
+			table.clear(toret2)
+		end
+		
 		return toret2
 	end 
 
@@ -928,6 +1062,7 @@ function lib.init()
 		local b2=a1.tab("Humanoid")
 		local b3=a1.tab("About")
 		local b4=a1.tab("Classes")
+		local b5=a1.tab(".remove() test")
 
 		b1.label("Username; "..game.Players.LocalPlayer.Name)
 		b1.label("Displayname; "..game.Players.LocalPlayer.DisplayName)
@@ -978,6 +1113,22 @@ function lib.init()
 		b4.button("button")
 		b4.toggle("toggle")
 		b4.inputbox("inputbox","default")
+		b5.button("newButton").clicked:Connect(function()
+			local temp1=b5.button("Button; press to remove")
+			temp1.clicked:Connect(function()
+				temp1.remove()
+			end)
+		end)
+		b5.button("newTab").clicked:Connect(function()
+			local temp1=a1.tab("new Tab")
+			local temp2=temp1.button(".remove()")
+			temp2.clicked:Connect(function()
+				temp1.remove()
+			end)
+		end)
+		b5.button(".remove() window").clicked:Connect(function()
+			a1.remove()
+		end)
 
 		a1.showclrset()
 	end
@@ -996,7 +1147,7 @@ function lib.newevent()
 		funcadd += 1
 
 		return {
-			Disconnect = function()
+			disconnect = function()
 				funcToCall[address] = nil
 			end
 		}
@@ -1004,8 +1155,8 @@ function lib.newevent()
 
 	function funcs:once(func)
 		local connection
-		connection = funcs:Connect(function(...)
-			connection:Disconnect()
+		connection = funcs:connect(function(...)
+			connection:disconnect()
 			func(...)
 		end)
 		return connection
