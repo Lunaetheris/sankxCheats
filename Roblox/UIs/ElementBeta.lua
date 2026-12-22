@@ -1,7 +1,7 @@
 local gui=game:GetService("CoreGui") or game:GetService("Players").LocalPlayer.PlayerGui
 local ts=game:GetService("TweenService")
 local uis=game:GetService("UserInputService")
-local versionn="0.1.8.2 Beta" -- this comment is for update log, ignore
+local versionn="0.1.8.3 Beta" -- this comment is for update log, ignore
 
 local lib={}
 lib.nver="Element "..versionn
@@ -535,7 +535,7 @@ function lib.init()
 			logo1.TextColor3=Color3.new(1,1,1)
 			logo1.TextSize=12
 			logo1.Text=name2 or "tab"
-			tframe.Name=tostring(amtofstuff)
+			tframe.Name=tostring(#amtofstuff)
 
 			local minimize=Instance.new("TextButton",tframe)
 			minimize.Size=UDim2.fromOffset(30,30)
@@ -617,7 +617,6 @@ function lib.init()
 				button.ZIndex=tab.ZIndex
 				Instance.new("UIScale",button).Name="scale"
 				table.insert(amtofstuff,{instance=button,prop=toret4})
-				button.Name=tostring(amtofstuff)
 				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
@@ -659,7 +658,6 @@ function lib.init()
 				button.ZIndex=tab.ZIndex
 				Instance.new("UIScale",button).Name="scale"
 				table.insert(amtofstuff,{instance=button,prop=toret4})
-				button.Name=tostring(amtofstuff)
 				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
@@ -692,6 +690,7 @@ function lib.init()
 				toret4.instance=button
 				function toret4.remove()
 					updateelements()
+					toret4.changed:destroy()
 					table.clear(toret4)
 					table.remove(amtofstuff,tonumber(button.Name))
 					button:Destroy()
@@ -716,7 +715,6 @@ function lib.init()
 				button.ClearTextOnFocus=false
 				Instance.new("UIScale",button).Name="scale"
 				table.insert(amtofstuff,{instance=button,prop=toret4})
-				button.Name=tostring(amtofstuff)
 				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				if minimized then
@@ -761,7 +759,6 @@ function lib.init()
 				button.TextSize=12
 				button.ZIndex=tab.ZIndex
 				table.insert(amtofstuff,{instance=button,prop=toret4})
-				button.Name=tostring(amtofstuff)
 				updateelements()
 				simplehighlight(uiclrset.secondary).Parent=button
 				button.Size=UDim2.fromScale(1,1)
@@ -787,8 +784,8 @@ function lib.init()
 			
 			function toret3.remove()
 				updatetabs()
-				for _, el in amtofstuff do
-					el.prop.remove()
+				for i = #amtofstuff, 1, -1 do
+					amtofstuff[i].prop.remove()
 				end
 				table.remove(amtoftabs,tonumber(tab.Name))
 				tab:Destroy()
@@ -801,7 +798,6 @@ function lib.init()
 
 		function toret2.widget(name2,public)
 			local toret3={}
-			local amtofstuff=0
 			local minimized=false
 			public=if typeof(public)=="boolean" and not public then false else true
 
@@ -832,7 +828,7 @@ function lib.init()
 			logo1.TextColor3=Color3.new(1,1,1)
 			logo1.TextSize=12
 			logo1.Text=name2 or "tab"
-			tframe.Name=tostring(amtofstuff)
+			tframe.Name="0"
 			local minimize=Instance.new("TextButton",tframe)
 			minimize.Size=UDim2.fromOffset(30,30)
 			minimize.Position=UDim2.fromScale(.85,.5)
@@ -864,7 +860,7 @@ function lib.init()
 					task.wait(.125)
 					minimized=false
 				else
-					task.spawn(function()tween(tab.corner,TweenInfo.new(amtofstuff*.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,15),BottomRightRadius=UDim.new(0,15)})end)
+					task.spawn(function()tween(tab.corner,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BottomLeftRadius=UDim.new(0,15),BottomRightRadius=UDim.new(0,15)})end)
 					tween(whold.scale,TweenInfo.new(.125,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=0})
 					task.wait(.125)
 					minimized=true
@@ -928,7 +924,7 @@ function lib.init()
 					amtofstats[i].instance.Name=tostring(i)
 				end
 				for i=1,#amtofstats do
-					amtofstats[i].instance.Position=UDim2.fromOffset(0,i*50+paddd)
+					amtofstats[i].instance.Position=UDim2.fromOffset(0,(i-1)*50+paddd)
 				end
 				whold.Size=UDim2.fromScale(1,#amtofstats)
 			end
@@ -967,7 +963,7 @@ function lib.init()
 				label.TextColor3=Color3.new(1,1,1)
 				label.Text=name3
 				label.TextScaled=true
-				label.Size=UDim2.fromScale(.5,.5)
+				label.Size=UDim2.fromScale(1,.5)
 				label.TextXAlignment=Enum.TextXAlignment.Left
 
 				local function update(value)
@@ -986,6 +982,18 @@ function lib.init()
 				function toret4.set(val)
 					if typeof(val)=="number"then update(val) end
 				end
+				
+				function toret4.display(strin)
+					if strin==nil then
+						label.Text=name3
+					else
+						local str=strin
+						if typeof(strin)~="string"then
+							str=tostring(strin)
+						end
+						label.Text=name3.."; "..str
+					end
+				end
 
 				for _, v in holder:GetDescendants() do
 					if propexists(v,"ZIndex") then
@@ -1000,7 +1008,7 @@ function lib.init()
 				function toret4.remove()
 					updateelements()
 					table.clear(toret4)
-					table.remove(amtofstuff,tonumber(holder.Name))
+					table.remove(amtofstats,tonumber(holder.Name))
 					holder:Destroy()
 					updateelements()
 				end
@@ -1010,8 +1018,8 @@ function lib.init()
 			
 			function toret3.remove()
 				updatetabs()
-				for _, el in amtofstuff do
-					el.prop.remove()
+				for i = #amtofstats, 1, -1 do
+					amtofstats[i].prop.remove()
 				end
 				table.remove(amtofwidgets,tonumber(tab.Name))
 				tab:Destroy()
@@ -1041,16 +1049,15 @@ function lib.init()
 		end
 		
 		function toret2.remove()
-			for _, tab in amtoftabs do
-				tab.prop.remove()
-				task.wait()
+			for i = #amtoftabs, 1, -1 do
+				amtoftabs[i].prop.remove()
 			end
-			for _, wid in amtofwidgets do
-				wid.prop.remove()
-				task.wait()
+			for i = #amtofwidgets, 1, -1 do
+				amtofwidgets[i].prop.remove()
 			end
 			keybindlistener:Disconnect()
 			table.clear(toret2)
+			window:Destroy()
 		end
 		
 		return toret2
@@ -1063,6 +1070,9 @@ function lib.init()
 		local b3=a1.tab("About")
 		local b4=a1.tab("Classes")
 		local b5=a1.tab(".remove() test")
+		local c1=a1.widget("Stats")
+		local c2=a1.widget("Performance")
+		local c3=a1.widget("Private Widget",false)
 
 		b1.label("Username; "..game.Players.LocalPlayer.Name)
 		b1.label("Displayname; "..game.Players.LocalPlayer.DisplayName)
@@ -1112,6 +1122,9 @@ function lib.init()
 		b4.label("label")
 		b4.button("button")
 		b4.toggle("toggle")
+		b4.toggle("PrivateWidget").changed:connect(function(state)
+			c3.setvisibility(state)
+		end)
 		b4.inputbox("inputbox","default")
 		b5.button("newButton").clicked:Connect(function()
 			local temp1=b5.button("Button; press to remove")
@@ -1128,6 +1141,13 @@ function lib.init()
 		end)
 		b5.button(".remove() window").clicked:Connect(function()
 			a1.remove()
+		end)
+		
+		local fpsc=c2.progressbar("fps",0)
+		game:GetService("RunService").RenderStepped:Connect(function(delta)
+			local temp1=1/delta
+			fpsc.set(math.floor(temp1)/240)
+			fpsc.display(temp1)
 		end)
 
 		a1.showclrset()
